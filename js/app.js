@@ -877,8 +877,7 @@ function bindEvents() {
     btn.disabled = true;
 
     try {
-      const session = await signInWithEmail(
-        $('login-email').value,
+      const session = await signInWithPasswordOnly(
         $('login-password').value,
         $('login-keep-connected').checked
       );

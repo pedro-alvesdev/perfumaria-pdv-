@@ -14,11 +14,15 @@
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- Tela de Login (uso exclusivo da empreendedora - sem cadastro público) -->
+  <!-- Tela de Login (uso exclusivo da empreendedora - apenas senha) -->
   <section id="auth-screen" class="auth-screen">
     <div class="auth-card">
       <div class="auth-brand">
-        <div class="brand-icon" aria-hidden="true">✿</div>
+        <img
+          src="https://i.ibb.co/rK91RsMb/logo-2.png"
+          alt="Logo Perfumaria PDV"
+          class="brand-logo"
+        />
         <h1>Perfumaria PDV</h1>
         <p>Controle interno de vendas, estoque e fiado</p>
       </div>
@@ -29,12 +33,8 @@
 
       <form id="login-form" class="stack-form" autocomplete="on">
         <div class="field">
-          <label for="login-email">E-mail</label>
-          <input id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="seu@email.com" required />
-        </div>
-        <div class="field">
-          <label for="login-password">Senha</label>
-          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <label for="login-password">Senha de acesso</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required autofocus />
         </div>
         <label class="checkbox-row" for="login-keep-connected">
           <input id="login-keep-connected" type="checkbox" checked />
@@ -52,7 +52,11 @@
   <div id="app-shell" class="app-shell hidden">
     <header class="app-header">
       <div class="header-left">
-        <span class="header-dot" aria-hidden="true"></span>
+        <img
+          src="https://i.ibb.co/rK91RsMb/logo-2.png"
+          alt="Logo"
+          class="header-logo"
+        />
         <strong id="header-title">Caixa</strong>
       </div>
       <div class="header-actions">
@@ -66,96 +70,102 @@
     <main class="app-main">
       <!-- ==================== ABA 1: CAIXA ==================== -->
       <section id="tab-caixa" class="tab-view active" aria-labelledby="nav-caixa">
-        <div class="card">
-          <div class="search-row">
-            <input id="caixa-search" type="search" placeholder="Buscar perfume, marca ou código..." autocomplete="off" />
-            <button id="btn-caixa-scan" type="button" class="btn btn-primary btn-icon" aria-label="Ler código de barras com câmera">
-              📷
-            </button>
-          </div>
-          <div id="caixa-search-results" class="search-results hidden"></div>
-        </div>
+        <div class="caixa-layout">
+          <div class="caixa-col-main">
+            <div class="card">
+              <div class="search-row">
+                <input id="caixa-search" type="search" placeholder="Buscar perfume, marca ou código..." autocomplete="off" />
+                <button id="btn-caixa-scan" type="button" class="btn btn-primary btn-icon" aria-label="Ler código de barras com câmera">
+                  📷
+                </button>
+              </div>
+              <div id="caixa-search-results" class="search-results hidden"></div>
+            </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>Sacola</h2>
-            <button id="btn-clear-cart" type="button" class="btn btn-ghost btn-sm hidden">Limpar</button>
-          </div>
-          <div id="cart-empty" class="empty-state">
-            <p>Nenhum produto na sacola.</p>
-            <small>Busque pelo nome ou use a câmera para bipar.</small>
-          </div>
-          <ul id="cart-list" class="cart-list"></ul>
-        </div>
-
-        <div id="checkout-card" class="card hidden">
-          <div class="summary-total">
-            <span>Total</span>
-            <strong id="cart-total">R$ 0,00</strong>
-          </div>
-
-          <div class="field">
-            <label>Tipo de venda</label>
-            <div class="two-cols" role="radiogroup" aria-label="Tipo de venda">
-              <button type="button" class="pay-chip active" data-sale-type="a_vista">À Vista</button>
-              <button type="button" class="pay-chip pay-chip-fiado" data-sale-type="crediario">Crediário / Fiado</button>
+            <div class="card">
+              <div class="card-header">
+                <h2>Sacola</h2>
+                <button id="btn-clear-cart" type="button" class="btn btn-ghost btn-sm hidden">Limpar</button>
+              </div>
+              <div id="cart-empty" class="empty-state">
+                <p>Nenhum produto na sacola.</p>
+                <small>Busque pelo nome ou use a câmera para bipar.</small>
+              </div>
+              <ul id="cart-list" class="cart-list"></ul>
             </div>
           </div>
 
-          <div id="payment-method-box" class="field" style="margin-top: 10px;">
-            <label id="payment-method-label">Forma de pagamento</label>
-            <div class="payment-grid" role="radiogroup" aria-label="Forma de pagamento">
-              <button type="button" class="pay-chip active" data-pay="pix">Pix</button>
-              <button type="button" class="pay-chip" data-pay="dinheiro">Dinheiro</button>
-              <button type="button" class="pay-chip" data-pay="cartao">Cartão</button>
-            </div>
-          </div>
+          <div class="caixa-col-side">
+            <div id="checkout-card" class="card hidden">
+              <div class="summary-total">
+                <span>Total</span>
+                <strong id="cart-total">R$ 0,00</strong>
+              </div>
 
-          <!-- Bloco de seleção de cliente (obrigatório para Crediário, opcional para À Vista) -->
-          <div id="client-box" class="fiado-box">
-            <div class="fiado-box-header">
-              <strong id="client-box-title">Cliente (opcional para recibo)</strong>
-              <button id="btn-contact-picker" type="button" class="btn btn-secondary btn-sm">
-                📒 Selecionar da Agenda
+              <div class="field">
+                <label>Tipo de venda</label>
+                <div class="two-cols" role="radiogroup" aria-label="Tipo de venda">
+                  <button type="button" class="pay-chip active" data-sale-type="a_vista">À Vista</button>
+                  <button type="button" class="pay-chip pay-chip-fiado" data-sale-type="crediario">Crediário / Fiado</button>
+                </div>
+              </div>
+
+              <div id="payment-method-box" class="field" style="margin-top: 10px;">
+                <label id="payment-method-label">Forma de pagamento</label>
+                <div class="payment-grid" role="radiogroup" aria-label="Forma de pagamento">
+                  <button type="button" class="pay-chip active" data-pay="pix">Pix</button>
+                  <button type="button" class="pay-chip" data-pay="dinheiro">Dinheiro</button>
+                  <button type="button" class="pay-chip" data-pay="cartao">Cartão</button>
+                </div>
+              </div>
+
+              <!-- Bloco de seleção de cliente (obrigatório para Crediário, opcional para À Vista) -->
+              <div id="client-box" class="fiado-box">
+                <div class="fiado-box-header">
+                  <strong id="client-box-title">Cliente (opcional para recibo)</strong>
+                  <button id="btn-contact-picker" type="button" class="btn btn-secondary btn-sm">
+                    📒 Selecionar da Agenda
+                  </button>
+                </div>
+                <div class="field">
+                  <label for="caixa-existing-client">Cliente cadastrado</label>
+                  <select id="caixa-existing-client">
+                    <option value="">-- Novo cliente ou da agenda --</option>
+                  </select>
+                </div>
+                <div class="two-cols">
+                  <div class="field">
+                    <label for="caixa-client-name">Nome</label>
+                    <input id="caixa-client-name" type="text" placeholder="Ex: Maria Silva" />
+                  </div>
+                  <div class="field">
+                    <label for="caixa-client-whatsapp">WhatsApp</label>
+                    <input id="caixa-client-whatsapp" type="tel" inputmode="tel" placeholder="11999999999" />
+                  </div>
+                </div>
+                <div id="fiado-entrada-wrap" class="field hidden">
+                  <label for="fiado-entrada-valor">Entrada paga agora (opcional - R$)</label>
+                  <input id="fiado-entrada-valor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
+                </div>
+              </div>
+
+              <button id="btn-finalize-sale" type="button" class="btn btn-primary btn-lg btn-block">
+                Finalizar Venda
               </button>
             </div>
-            <div class="field">
-              <label for="caixa-existing-client">Cliente cadastrado</label>
-              <select id="caixa-existing-client">
-                <option value="">-- Novo cliente ou da agenda --</option>
-              </select>
-            </div>
-            <div class="two-cols">
-              <div class="field">
-                <label for="caixa-client-name">Nome</label>
-                <input id="caixa-client-name" type="text" placeholder="Ex: Maria Silva" />
+
+            <!-- Card de recibo pós-venda -->
+            <div id="receipt-card" class="card receipt-card hidden">
+              <div class="card-header">
+                <h2>Venda Finalizada!</h2>
+                <button id="btn-close-receipt" type="button" class="btn btn-ghost btn-sm">Fechar</button>
               </div>
-              <div class="field">
-                <label for="caixa-client-whatsapp">WhatsApp</label>
-                <input id="caixa-client-whatsapp" type="tel" inputmode="tel" placeholder="11999999999" />
-              </div>
-            </div>
-            <div id="fiado-entrada-wrap" class="field hidden">
-              <label for="fiado-entrada-valor">Entrada paga agora (opcional - R$)</label>
-              <input id="fiado-entrada-valor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
+              <p id="receipt-summary" class="helper-text"></p>
+              <a id="btn-receipt-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block hidden">
+                Enviar Recibo no WhatsApp
+              </a>
             </div>
           </div>
-
-          <button id="btn-finalize-sale" type="button" class="btn btn-primary btn-lg btn-block">
-            Finalizar Venda
-          </button>
-        </div>
-
-        <!-- Card de recibo pós-venda -->
-        <div id="receipt-card" class="card receipt-card hidden">
-          <div class="card-header">
-            <h2>Venda Finalizada!</h2>
-            <button id="btn-close-receipt" type="button" class="btn btn-ghost btn-sm">Fechar</button>
-          </div>
-          <p id="receipt-summary" class="helper-text"></p>
-          <a id="btn-receipt-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block hidden">
-            Enviar Recibo no WhatsApp
-          </a>
         </div>
       </section>
 

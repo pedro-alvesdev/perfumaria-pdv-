@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_SCHEMA, isSupabaseConfigured } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_SCHEMA, OWNER_EMAIL, isSupabaseConfigured } from './config.js';
 
 const REMEMBER_KEY = 'perfumaria_keep_connected';
 let supabaseInstance = null;
@@ -52,7 +52,7 @@ export async function getCurrentSession() {
   return data.session;
 }
 
-export async function signInWithEmail(email, password, keepConnected = true) {
+export async function signInWithPasswordOnly(password, keepConnected = true) {
   const client = getSupabase();
   if (!client) {
     throw new Error('Supabase não configurado em js/config.js.');
@@ -61,7 +61,7 @@ export async function signInWithEmail(email, password, keepConnected = true) {
   localStorage.setItem(REMEMBER_KEY, keepConnected ? 'true' : 'false');
 
   const { data, error } = await client.auth.signInWithPassword({
-    email: String(email || '').trim(),
+    email: OWNER_EMAIL,
     password: String(password || '')
   });
   if (error) throw error;
