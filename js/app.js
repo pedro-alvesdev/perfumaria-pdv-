@@ -1,5 +1,15 @@
 import { isSupabaseConfigured } from './config.js';
-import { getCurrentSession, signInWithEmail, signOut, onAuthChange } from './auth.js';
+import {
+  getCurrentSession,
+  signInWithPasswordOnly,
+  signInWithBiometric,
+  registerBiometric,
+  isBiometricSupported,
+  hasBiometricEnabled,
+  formatAuthError,
+  signOut,
+  onAuthChange
+} from './auth.js';
 import { lookupEanOnline, normalizeEan } from './ean.js';
 import { BarcodeScanner } from './scanner.js';
 import {
@@ -855,20 +865,41 @@ async function onBarcodeResolved(rawCode) {
 // =============================================================================
 // AUTH & BOOTSTRAP
 // =============================================================================
+let currentSession = null;
+
 function showAuthScreen() {
   $('auth-screen').classList.remove('hidden');
   $('app-shell').classList.add('hidden');
   $('config-warning').classList.toggle('hidden', isSupabaseConfigured());
+  $('btn-biometric-login').classList.toggle('hidden', !hasBiometricEnabled());
 }
 
-function showAppShell(session) {
+async function showAppShell(session) {
+  currentSession = session;
   $('auth-screen').classList.add('hidden');
   $('app-shell').classList.remove('hidden');
   $('user-email-badge').textContent = session?.user?.email || '';
+
+  const canBio = await isBiometricSupported();
+  $('biometric-setup-banner').classList.toggle('hidden', !canBio || hasBiometricEnabled());
+}
+
+async function tryAutoRegisterBiometric(session) {
+  try {
+    const canBio = await isBiometricSupported();
+    if (!canBio || hasBiometricEnabled()) return;
+    const ok = await registerBiometric(session);
+    if (ok) {
+      $('biometric-setup-banner').classList.add('hidden');
+      showToast('Digital salva! Nos próximos acessos entre direto com a digital.', 'success');
+    }
+  } catch (_err) {
+    // Se o navegador exigir toque direto após o fetch, o banner ficará visível
+  }
 }
 
 function bindEvents() {
-  // Login
+  // Login com senha
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = $('login-error');
@@ -881,13 +912,53 @@ function bindEvents() {
         $('login-password').value,
         $('login-keep-connected').checked
       );
-      showAppShell(session);
-      await bootstrapAppData();
+      $('login-password').value = '';
+      await showAppShell(session);
+      await Promise.all([bootstrapAppData(), tryAutoRegisterBiometric(session)]);
     } catch (err) {
-      errEl.textContent = err.message || 'Falha ao entrar.';
+      errEl.textContent = formatAuthError(err);
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  // Login com digital
+  $('btn-biometric-login').addEventListener('click', async () => {
+    const errEl = $('login-error');
+    const btn = $('btn-biometric-login');
+    errEl.classList.add('hidden');
+    btn.disabled = true;
+
+    try {
+      const session = await signInWithBiometric();
+      await showAppShell(session);
+      await bootstrapAppData();
+    } catch (err) {
+      const msg =
+        err && err.name === 'NotAllowedError'
+          ? 'Leitura da digital cancelada. Tente novamente ou use a senha.'
+          : formatAuthError(err);
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+      $('btn-biometric-login').classList.toggle('hidden', !hasBiometricEnabled());
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Ativar digital manualmente pelo banner (quando navegador pedir toque direto)
+  $('btn-activate-biometric').addEventListener('click', async () => {
+    try {
+      const session = currentSession || (await getCurrentSession());
+      if (!session) throw new Error('Sessão não encontrada.');
+      const ok = await registerBiometric(session);
+      if (ok) {
+        $('biometric-setup-banner').classList.add('hidden');
+        showToast('Digital ativada para os próximos acessos!', 'success');
+      }
+    } catch (err) {
+      showToast(err.message || 'Não foi possível ativar a digital.', 'error');
     }
   });
 
@@ -1036,7 +1107,7 @@ async function init() {
   try {
     const session = await getCurrentSession();
     if (session) {
-      showAppShell(session);
+      await showAppShell(session);
       await bootstrapAppData();
     } else {
       showAuthScreen();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'perfumaria-pdv-v1';
+const CACHE_NAME = 'perfumaria-pdv-v2';
 const APP_SHELL = [
   '/',
   '/index.html',

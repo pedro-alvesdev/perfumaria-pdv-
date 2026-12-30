@@ -32,6 +32,9 @@
       </div>
 
       <form id="login-form" class="stack-form" autocomplete="on">
+        <button id="btn-biometric-login" type="button" class="btn btn-biometric btn-lg btn-block hidden">
+          👆 Entrar com Digital
+        </button>
         <div class="field">
           <label for="login-password">Senha de acesso</label>
           <input id="login-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required autofocus />
@@ -70,6 +73,15 @@
     </header>
 
     <main class="app-main">
+      <div id="biometric-setup-banner" class="card biometric-banner hidden">
+        <div>
+          <strong>Entrar com a digital?</strong>
+          <small>Ative para entrar nos próximos acessos sem digitar a senha.</small>
+        </div>
+        <button id="btn-activate-biometric" type="button" class="btn btn-primary btn-sm">
+          Ativar Digital
+        </button>
+      </div>
       <!-- ==================== ABA 1: CAIXA ==================== -->
       <section id="tab-caixa" class="tab-view active" aria-labelledby="nav-caixa">
         <div class="caixa-layout">

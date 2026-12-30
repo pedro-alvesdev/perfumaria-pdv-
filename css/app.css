@@ -270,7 +270,38 @@ input.highlight-review {
 .search-row { display: flex; gap: 8px; align-items: center; }
 
 .helper-text { color: var(--text-muted); font-size: 0.83rem; margin: 2px 0 0; }
-.form-error { color: var(--danger); font-size: 0.88rem; margin: 4px 0 0; text-align: center; }
+.form-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 4px 0 0;
+  text-align: center;
+}
+
+.btn-biometric {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary);
+}
+
+.biometric-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.biometric-banner small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
 
 .existing-product-banner {
   background: var(--primary-soft);
