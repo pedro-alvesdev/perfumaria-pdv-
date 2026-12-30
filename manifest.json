@@ -1,0 +1,20 @@
+{
+  "name": "Perfumaria PDV",
+  "short_name": "Perfumaria",
+  "description": "PDV mobile-first e controle de estoque e crediário para perfumaria.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F5",
+  "theme_color": "#8E244D",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%238E244D'/%3E%3Cpath d='M212 96h88v44h-88zM188 156h136l28 60v180c0 22-18 40-40 40H200c-22 0-40-18-40-40V216l28-60z' fill='%23FAF7F5'/%3E%3Ccircle cx='256' cy='292' r='44' fill='%238E244D'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

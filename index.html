@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#8E244D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Perfumaria PDV</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238E244D'/%3E%3Cpath d='M26 12h12v6H26zM23 20h18l4 8v22a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5V28l4-8z' fill='%23FAF7F5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Tela de Login (uso exclusivo da empreendedora - sem cadastro público) -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true">✿</div>
+        <h1>Perfumaria PDV</h1>
+        <p>Controle interno de vendas, estoque e fiado</p>
+      </div>
+
+      <div id="config-warning" class="alert alert-warning hidden" role="alert">
+        Configure <strong>SUPABASE_URL</strong> e <strong>SUPABASE_ANON_KEY</strong> em <code>js/config.js</code> antes de entrar.
+      </div>
+
+      <form id="login-form" class="stack-form" autocomplete="on">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="seu@email.com" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <label class="checkbox-row" for="login-keep-connected">
+          <input id="login-keep-connected" type="checkbox" checked />
+          <span>Manter conectado</span>
+        </label>
+        <button id="login-submit" type="submit" class="btn btn-primary btn-lg btn-block">
+          Entrar no Caixa
+        </button>
+        <p id="login-error" class="form-error hidden" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Aplicação Principal -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <span class="header-dot" aria-hidden="true"></span>
+        <strong id="header-title">Caixa</strong>
+      </div>
+      <div class="header-actions">
+        <span id="user-email-badge" class="user-badge"></span>
+        <button id="btn-logout" type="button" class="btn btn-ghost btn-sm" aria-label="Sair da conta">
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ==================== ABA 1: CAIXA ==================== -->
+      <section id="tab-caixa" class="tab-view active" aria-labelledby="nav-caixa">
+        <div class="card">
+          <div class="search-row">
+            <input id="caixa-search" type="search" placeholder="Buscar perfume, marca ou código..." autocomplete="off" />
+            <button id="btn-caixa-scan" type="button" class="btn btn-primary btn-icon" aria-label="Ler código de barras com câmera">
+              📷
+            </button>
+          </div>
+          <div id="caixa-search-results" class="search-results hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Sacola</h2>
+            <button id="btn-clear-cart" type="button" class="btn btn-ghost btn-sm hidden">Limpar</button>
+          </div>
+          <div id="cart-empty" class="empty-state">
+            <p>Nenhum produto na sacola.</p>
+            <small>Busque pelo nome ou use a câmera para bipar.</small>
+          </div>
+          <ul id="cart-list" class="cart-list"></ul>
+        </div>
+
+        <div id="checkout-card" class="card hidden">
+          <div class="summary-total">
+            <span>Total</span>
+            <strong id="cart-total">R$ 0,00</strong>
+          </div>
+
+          <div class="field">
+            <label>Tipo de venda</label>
+            <div class="two-cols" role="radiogroup" aria-label="Tipo de venda">
+              <button type="button" class="pay-chip active" data-sale-type="a_vista">À Vista</button>
+              <button type="button" class="pay-chip pay-chip-fiado" data-sale-type="crediario">Crediário / Fiado</button>
+            </div>
+          </div>
+
+          <div id="payment-method-box" class="field" style="margin-top: 10px;">
+            <label id="payment-method-label">Forma de pagamento</label>
+            <div class="payment-grid" role="radiogroup" aria-label="Forma de pagamento">
+              <button type="button" class="pay-chip active" data-pay="pix">Pix</button>
+              <button type="button" class="pay-chip" data-pay="dinheiro">Dinheiro</button>
+              <button type="button" class="pay-chip" data-pay="cartao">Cartão</button>
+            </div>
+          </div>
+
+          <!-- Bloco de seleção de cliente (obrigatório para Crediário, opcional para À Vista) -->
+          <div id="client-box" class="fiado-box">
+            <div class="fiado-box-header">
+              <strong id="client-box-title">Cliente (opcional para recibo)</strong>
+              <button id="btn-contact-picker" type="button" class="btn btn-secondary btn-sm">
+                📒 Selecionar da Agenda
+              </button>
+            </div>
+            <div class="field">
+              <label for="caixa-existing-client">Cliente cadastrado</label>
+              <select id="caixa-existing-client">
+                <option value="">-- Novo cliente ou da agenda --</option>
+              </select>
+            </div>
+            <div class="two-cols">
+              <div class="field">
+                <label for="caixa-client-name">Nome</label>
+                <input id="caixa-client-name" type="text" placeholder="Ex: Maria Silva" />
+              </div>
+              <div class="field">
+                <label for="caixa-client-whatsapp">WhatsApp</label>
+                <input id="caixa-client-whatsapp" type="tel" inputmode="tel" placeholder="11999999999" />
+              </div>
+            </div>
+            <div id="fiado-entrada-wrap" class="field hidden">
+              <label for="fiado-entrada-valor">Entrada paga agora (opcional - R$)</label>
+              <input id="fiado-entrada-valor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
+            </div>
+          </div>
+
+          <button id="btn-finalize-sale" type="button" class="btn btn-primary btn-lg btn-block">
+            Finalizar Venda
+          </button>
+        </div>
+
+        <!-- Card de recibo pós-venda -->
+        <div id="receipt-card" class="card receipt-card hidden">
+          <div class="card-header">
+            <h2>Venda Finalizada!</h2>
+            <button id="btn-close-receipt" type="button" class="btn btn-ghost btn-sm">Fechar</button>
+          </div>
+          <p id="receipt-summary" class="helper-text"></p>
+          <a id="btn-receipt-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block hidden">
+            Enviar Recibo no WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: ENTRADA ==================== -->
+      <section id="tab-entrada" class="tab-view" aria-labelledby="nav-entrada">
+        <div class="card">
+          <div class="card-header">
+            <h2>Entrada de Mercadoria</h2>
+          </div>
+
+          <div class="stack-form">
+            <div class="field">
+              <label for="entrada-codigo">Código de barras (EAN)</label>
+              <div class="search-row">
+                <input id="entrada-codigo" type="text" inputmode="numeric" placeholder="Bipar ou digitar código" autocomplete="off" />
+                <button id="btn-entrada-scan" type="button" class="btn btn-primary btn-icon" aria-label="Escanear código com câmera">
+                  📷
+                </button>
+                <button id="btn-entrada-buscar" type="button" class="btn btn-secondary">
+                  Buscar
+                </button>
+              </div>
+              <small id="entrada-ean-status" class="helper-text"></small>
+            </div>
+
+            <!-- Fluxo 1: Produto já existente -->
+            <form id="entrada-existente-form" class="stack-form hidden">
+              <input id="entrada-existente-id" type="hidden" />
+              <div class="existing-product-banner">
+                <strong id="entrada-existente-nome"></strong>
+                <small id="entrada-existente-info"></small>
+              </div>
+              <div class="two-cols">
+                <div class="field">
+                  <label for="entrada-existente-qtd">Quantidade *</label>
+                  <input id="entrada-existente-qtd" type="number" inputmode="numeric" min="1" step="1" value="1" required />
+                </div>
+                <div class="field">
+                  <label for="entrada-existente-custo">Custo unitário (R$) *</label>
+                  <input id="entrada-existente-custo" type="number" inputmode="decimal" min="0" step="0.01" required />
+                </div>
+              </div>
+              <div class="two-cols">
+                <button id="btn-entrada-trocar" type="button" class="btn btn-secondary">Outro código</button>
+                <button id="btn-save-entrada-existente" type="submit" class="btn btn-primary btn-lg">Confirmar Entrada</button>
+              </div>
+            </form>
+
+            <!-- Fluxo 2: Cadastro rápido de produto novo -->
+            <form id="entrada-novo-form" class="stack-form">
+              <div class="field">
+                <label for="entrada-nome">Nome do perfume *</label>
+                <input id="entrada-nome" type="text" placeholder="Ex: Kaiak Clássico" required />
+              </div>
+
+              <div class="two-cols">
+                <div class="field">
+                  <label for="entrada-marca">Marca</label>
+                  <input id="entrada-marca" type="text" placeholder="Ex: Natura" />
+                </div>
+                <div class="field">
+                  <label for="entrada-volume">Volume (ml)</label>
+                  <input id="entrada-volume" type="number" inputmode="numeric" min="1" step="1" placeholder="100" />
+                </div>
+              </div>
+
+              <div class="three-cols">
+                <div class="field">
+                  <label for="entrada-custo">Custo (R$)</label>
+                  <input id="entrada-custo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
+                </div>
+                <div class="field">
+                  <label for="entrada-venda">Venda (R$) *</label>
+                  <input id="entrada-venda" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" required />
+                </div>
+                <div class="field">
+                  <label for="entrada-qtd">Qtd *</label>
+                  <input id="entrada-qtd" type="number" inputmode="numeric" min="1" step="1" value="1" required />
+                </div>
+              </div>
+
+              <button id="btn-save-entrada-novo" type="submit" class="btn btn-primary btn-lg btn-block">
+                Cadastrar e Dar Entrada
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: ESTOQUE ==================== -->
+      <section id="tab-estoque" class="tab-view" aria-labelledby="nav-estoque">
+        <div class="card">
+          <div class="search-row">
+            <input id="estoque-search" type="search" placeholder="Buscar por nome, marca, código ou tipo (decant, sem caixa)..." autocomplete="off" />
+            <button id="btn-estoque-low" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+              Baixo
+            </button>
+          </div>
+          <div id="estoque-stats" class="stats-bar"></div>
+        </div>
+
+        <div id="estoque-list" class="list-stack"></div>
+      </section>
+
+      <!-- ==================== ABA 4: FIADO ==================== -->
+      <section id="tab-fiado" class="tab-view" aria-labelledby="nav-fiado">
+        <div class="card fiado-summary-card">
+          <div>
+            <small>Total em aberto</small>
+            <strong id="fiado-total-aberto" class="big-money">R$ 0,00</strong>
+          </div>
+          <button id="btn-toggle-quitadas" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+            Ver quitadas
+          </button>
+        </div>
+
+        <div id="fiado-list" class="list-stack"></div>
+      </section>
+    </main>
+
+    <!-- Navegação Fixa no Rodapé (4 abas) -->
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button id="nav-caixa" type="button" class="nav-btn active" data-tab="caixa">
+        <span class="nav-icon" aria-hidden="true">🛍️</span>
+        <span class="nav-label">Caixa</span>
+      </button>
+      <button id="nav-entrada" type="button" class="nav-btn" data-tab="entrada">
+        <span class="nav-icon" aria-hidden="true">📦</span>
+        <span class="nav-label">Entrada</span>
+      </button>
+      <button id="nav-estoque" type="button" class="nav-btn" data-tab="estoque">
+        <span class="nav-icon" aria-hidden="true">📋</span>
+        <span class="nav-label">Estoque</span>
+      </button>
+      <button id="nav-fiado" type="button" class="nav-btn" data-tab="fiado">
+        <span class="nav-icon" aria-hidden="true">📒</span>
+        <span class="nav-label">Fiado</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Leitor de Código de Barras -->
+  <div id="scanner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="scanner-title">Ler Código de Barras</h3>
+        <button id="btn-close-scanner" type="button" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <div class="scanner-body">
+        <div id="scanner-permission-box" class="scanner-permission">
+          <p>Toque abaixo para autorizar a câmera traseira e ler o código de barras.</p>
+          <button id="btn-start-camera" type="button" class="btn btn-primary btn-lg btn-block">
+            Permitir e Abrir Câmera
+          </button>
+        </div>
+        <div id="scanner-reader" class="scanner-reader hidden"></div>
+        <p id="scanner-status" class="helper-text"></p>
+        <div class="scanner-manual">
+          <label for="scanner-manual-ean">Ou digite o código manualmente:</label>
+          <div class="search-row">
+            <input id="scanner-manual-ean" type="text" inputmode="numeric" placeholder="Ex: 7891234567890" />
+            <button id="btn-scanner-manual-ok" type="button" class="btn btn-secondary">Usar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Detalhes e Pagamento de Fiado -->
+  <div id="pagamento-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pagamento-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="pagamento-title">Crediário / Fiado</h3>
+        <button id="btn-close-pagamento" type="button" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <div class="stack-form">
+        <p id="pagamento-cliente-info" class="helper-text"></p>
+
+        <div class="history-box">
+          <strong>Pagamentos já realizados</strong>
+          <ul id="pagamento-history-list" class="history-list"></ul>
+        </div>
+
+        <form id="pagamento-form" class="stack-form">
+          <input id="pagamento-venda-id" type="hidden" />
+          <div class="field">
+            <label for="pagamento-valor">Valor recebido agora (R$) *</label>
+            <input id="pagamento-valor" type="number" inputmode="decimal" min="0.01" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="pagamento-forma">Forma de pagamento</label>
+            <select id="pagamento-forma">
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="cartao">Cartão</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Registrar Pagamento</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Produto no Estoque -->
+  <div id="produto-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="produto-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="produto-modal-title">Editar Perfume</h3>
+        <button id="btn-close-produto" type="button" class="btn btn-ghost btn-sm">Fechar</button>
+      </div>
+      <form id="produto-edit-form" class="stack-form">
+        <input id="edit-produto-id" type="hidden" />
+        <div class="field">
+          <label for="edit-produto-nome">Nome *</label>
+          <input id="edit-produto-nome" type="text" required />
+        </div>
+        <div class="two-cols">
+          <div class="field">
+            <label for="edit-produto-marca">Marca</label>
+            <input id="edit-produto-marca" type="text" />
+          </div>
+          <div class="field">
+            <label for="edit-produto-volume">Volume (ml)</label>
+            <input id="edit-produto-volume" type="number" inputmode="numeric" min="1" step="1" />
+          </div>
+        </div>
+        <div class="three-cols">
+          <div class="field">
+            <label for="edit-produto-venda">Venda (R$) *</label>
+            <input id="edit-produto-venda" type="number" inputmode="decimal" min="0" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="edit-produto-estoque">Estoque *</label>
+            <input id="edit-produto-estoque" type="number" inputmode="numeric" min="0" step="1" required />
+          </div>
+          <div class="field">
+            <label for="edit-produto-min">Mínimo</label>
+            <input id="edit-produto-min" type="number" inputmode="numeric" min="0" step="1" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Salvar Alterações</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
