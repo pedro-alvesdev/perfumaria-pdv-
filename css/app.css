@@ -97,16 +97,31 @@ body {
   margin-bottom: 22px;
 }
 
-.brand-icon {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 10px;
-  border-radius: 16px;
-  background: var(--primary);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
+.brand-logo {
+  display: block;
+  width: 30%;
+  height: auto;
+  margin: 0 auto 12px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.header-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.header-brand {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.header-sep {
+  color: var(--border);
 }
 
 .auth-brand h1 { margin: 0; font-size: 1.45rem; }

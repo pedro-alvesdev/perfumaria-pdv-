@@ -102,7 +102,7 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === tabName);
   });
-  $('header-title').textContent = TAB_TITLES[tabName] || 'Perfumaria PDV';
+  $('header-title').textContent = TAB_TITLES[tabName] || 'Iraneide Alves';
 
   if (tabName === 'estoque') renderEstoque();
   if (tabName === 'fiado') loadAndRenderFiado();
